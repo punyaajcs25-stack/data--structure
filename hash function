@@ -1,0 +1,78 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+int hashFunction(int key, int m) {
+    return key % m;
+}
+
+void insertKey(int ht[], int m, int *count, int key) {
+    if (*count == m) {
+        printf("Hash table is full. Cannot insert key %04d.\n", key);
+        return;
+    }
+
+    int index = hashFunction(key, m);
+    while (ht[index] != -1) {
+        index = (index + 1) % m;
+    }
+
+    ht[index] = key;
+    (*count)++;
+}
+
+void displayTable(int ht[], int m) {
+    printf("\nHash Table:\n");
+    printf("Address (L)\tKey (K)\n");
+    for (int i = 0; i < m; i++) {
+        if (ht[i] != -1) {
+            printf("   %02d\t\t  %04d\n", i, ht[i]);
+        } else {
+            printf("   %02d\t\t  Empty\n", i);
+        }
+    }
+}
+
+int main() {
+    int n, m, count = 0;
+
+    printf("Enter number of employee records (N): ");
+    scanf("%d", &n);
+
+    printf("Enter size of hash table (m, up to 100 for 2-digit addresses): ");
+    scanf("%d", &m);
+
+    if (m <= 0) {
+        printf("Hash table size must be greater than 0.\n");
+        return 1;
+    }
+
+    int *ht = (int *)malloc(m * sizeof(int));
+    if (ht == NULL) {
+        printf("Memory allocation failed.\n");
+        return 1;
+    }
+
+    for (int i = 0; i < m; i++) {
+        ht[i] = -1;
+    }
+
+    int *keys = (int *)malloc(n * sizeof(int));
+    if (keys == NULL) {
+        printf("Memory allocation failed.\n");
+        free(ht);
+        return 1;
+    }
+
+    printf("Enter %d four-digit employee keys:\n", n);
+    for (int i = 0; i < n; i++) {
+        scanf("%d", &keys[i]);
+        insertKey(ht, m, &count, keys[i]);
+    }
+
+    displayTable(ht, m);
+
+    free(keys);
+    free(ht);
+    return 0;
+}
+
